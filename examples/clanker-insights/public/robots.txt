@@ -1,0 +1,9 @@
+# The Clanker demo: glyf charts drawn live inside a product, with made-up data.
+# Without this file the app answers /robots.txt with its own page.
+#
+# Content signals (contentsignals.org) say what the content may be used for:
+# search results, AI answers (ai-input) and AI training. All three: yes.
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
