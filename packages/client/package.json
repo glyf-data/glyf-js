@@ -1,6 +1,6 @@
 {
   "name": "@glyf-data/client",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Load a glyf bundle.json and resolve its chart and dashboard artifacts.",
   "keywords": [
     "glyf",
