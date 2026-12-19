@@ -41,8 +41,15 @@
   transition: opacity 0.15s ease;
 }
 
-.glyf-embed-body .vega-embed {
+/* vega-embed puts its class on the body itself, not on an element inside it. */
+.glyf-embed-body.vega-embed {
   width: 100%;
+}
+
+/* A grid of panels keeps glyf's own size; shrink it to a narrower container. */
+.glyf-embed-body > svg {
+  max-width: 100%;
+  height: auto;
 }
 
 .glyf-embed-picture {
