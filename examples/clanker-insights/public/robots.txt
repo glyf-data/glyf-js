@@ -1,0 +1,4 @@
+# The Clanker demo: glyf charts drawn live inside a product, with made-up data.
+# Without this file the app answers /robots.txt with its own page.
+User-agent: *
+Allow: /
