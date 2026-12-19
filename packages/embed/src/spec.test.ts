@@ -65,6 +65,44 @@ describe("prepareSpec", () => {
       },
     ]);
   });
+
+  it("keeps the frame off a chart that asks for none", () => {
+    const sankey = { ...spec, config: { view: { stroke: null } } };
+    for (const theme of ["light", "dark"] as const) {
+      const view = (prepareSpec(sankey, { theme, filters: [] }).config as Record<string, Record<string, unknown>>).view;
+      expect(view.stroke).toBeNull();
+    }
+    const framed = (prepareSpec(spec, { theme: "dark", filters: [] }).config as Record<string, Record<string, unknown>>).view;
+    expect(framed.stroke).toBe("#3f3f46");
+  });
+
+  it("colours text marks and panel names for a dark page", () => {
+    const config = prepareSpec(spec, { theme: "dark", filters: [] }).config as Record<string, Record<string, unknown>>;
+    expect(config.text.color).toBe("#f4f4f5");
+    expect(config.header.labelColor).toBe("#e4e4e7");
+  });
+
+  it("leaves a faceted chart its own size, but still themes and filters it", () => {
+    const { mark, width, height, ...rest } = spec;
+    const faceted = {
+      ...rest,
+      facet: { field: "model", type: "nominal" },
+      columns: 2,
+      spec: { mark, width: 392, height: 235 },
+    };
+    const prepared = prepareSpec(faceted, {
+      theme: "dark",
+      filters: [{ field: "agent", values: ["Code Reviewer"] }],
+      height: 120,
+    });
+
+    expect(prepared.width).toBeUndefined();
+    expect(prepared.autosize).toBeUndefined();
+    expect(prepared.height).toBeUndefined();
+    expect((prepared.spec as Record<string, unknown>).width).toBe(392);
+    expect(prepared.transform).toEqual([{ filter: '(toString(datum["agent"]) == "Code Reviewer")' }]);
+    expect(((prepared.config as Record<string, Record<string, unknown>>).axis).labelColor).toBe("#e4e4e7");
+  });
 });
 
 describe("filters", () => {

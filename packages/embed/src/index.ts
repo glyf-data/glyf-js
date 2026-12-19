@@ -34,7 +34,8 @@ export interface GlyfOptions extends GlyfClientOptions {
 }
 
 export interface MountOptions {
-  /** Chart height in pixels; the chart's own otherwise. */
+  /** Chart height in pixels; the chart's own otherwise. Not applied to a
+   *  faceted chart, whose panels keep glyf's sizes. */
   height?: number;
   /** Keep the chart's own title inside the drawing. */
   showTitle?: boolean;

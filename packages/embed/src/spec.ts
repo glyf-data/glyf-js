@@ -23,6 +23,11 @@ const THEMES: Record<GlyfTheme, Record<string, Record<string, unknown>>> = {
       gridColor: "#27272a",
     },
     legend: { labelColor: "#e4e4e7", titleColor: "#e4e4e7" },
+    // A faceted chart's panel names.
+    header: { labelColor: "#e4e4e7", titleColor: "#e4e4e7" },
+    // Text marks without a colour of their own: a sankey's node names, a
+    // waterfall's amounts. Black by default, which a dark page hides.
+    text: { color: "#f4f4f5" },
     title: { color: "#f4f4f5", subtitleColor: "#a1a1aa" },
   },
   light: {
@@ -35,6 +40,7 @@ const THEMES: Record<GlyfTheme, Record<string, Record<string, unknown>>> = {
       gridColor: "#e4e4e7",
     },
     legend: { labelColor: "#27272a", titleColor: "#27272a" },
+    header: { labelColor: "#27272a", titleColor: "#27272a" },
     title: { color: "#09090b", subtitleColor: "#52525b" },
   },
 };
@@ -61,9 +67,12 @@ type Spec = Record<string, unknown>;
 export function prepareSpec(spec: Spec, options: PrepareOptions): Spec {
   const prepared = structuredClone(spec) as Spec;
   const config = { ...((prepared.config as Spec | undefined) ?? {}) };
+  // A map, sankey, funnel or treemap asks for no frame, and keeps none.
+  const frameless = ((config.view as Spec | undefined) ?? {}).stroke === null;
   for (const [key, values] of Object.entries(THEMES[options.theme])) {
     config[key] = { ...((config[key] as Spec | undefined) ?? {}), ...values };
   }
+  if (frameless) config.view = { ...(config.view as Spec), stroke: null };
   if (options.palette?.length) {
     config.range = { ...((config.range as Spec | undefined) ?? {}), category: options.palette };
   }
@@ -76,10 +85,15 @@ export function prepareSpec(spec: Spec, options: PrepareOptions): Spec {
   }
   prepared.config = config;
   prepared.background = null;
-  prepared.width = "container";
-  prepared.autosize = { type: "fit-x", contains: "padding" };
-  if (options.height) {
-    prepared.height = options.height;
+  // A grid of panels (a `facet` chart) cannot take the container's width:
+  // Vega-Lite draws nothing. It keeps glyf's own panel sizes, and the
+  // stylesheet scales the picture down when the container is narrower.
+  if (!isComposite(prepared)) {
+    prepared.width = "container";
+    prepared.autosize = { type: "fit-x", contains: "padding" };
+    if (options.height) {
+      prepared.height = options.height;
+    }
   }
   if (!options.showTitle) {
     delete prepared.title;
@@ -90,6 +104,11 @@ export function prepareSpec(spec: Spec, options: PrepareOptions): Spec {
     prepared.transform = [{ filter: filterExpression(applicable) }, ...transform];
   }
   return prepared;
+}
+
+/** Whether the spec is a grid or a stack of views rather than one view. */
+export function isComposite(spec: Spec): boolean {
+  return ["facet", "repeat", "concat", "hconcat", "vconcat"].some((key) => key in spec);
 }
 
 /** The columns the spec's inline rows carry: what a filter can see. */
